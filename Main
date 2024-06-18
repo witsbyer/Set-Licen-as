@@ -1,0 +1,21 @@
+Install-Module -Name AzureAD
+Import-Module AzureAD
+
+Connect-AzureAD
+
+# Defina o UPN do usuário e o SKU da licença
+$UserUPN = "usuario@dominio.com"
+$SkuId = "ENTERPRISEPACK"  # Exemplo de SKU para Office 365 E3
+
+# Obtenha o objeto do usuário
+$User = Get-AzureADUser -ObjectId $UserUPN
+
+# Obtenha o objeto SKU
+$License = Get-AzureADSubscribedSku | Where-Object { $_.SkuPartNumber -eq $SkuId }
+
+# Prepare a licença para adicionar
+$AssignedLicenses = New-Object -TypeName Microsoft.Open.AzureAD.Model.AssignedLicenses
+$AssignedLicenses.AddLicenses = $License.SkuId
+
+# Atribua a licença
+Set-AzureADUserLicense -ObjectId $User.ObjectId -AssignedLicenses $AssignedLicenses
